@@ -1,0 +1,68 @@
+--// Grow a Garden Skip Egg Timer GUI
+-- Sample by ChatGPT
+
+-- Create GUI
+local ScreenGui = Instance.new("ScreenGui")
+local MainFrame = Instance.new("Frame")
+local Title = Instance.new("TextLabel")
+local SkipButton = Instance.new("TextButton")
+
+-- Parent GUI
+ScreenGui.Parent = game.CoreGui
+
+-- Frame styling
+MainFrame.Parent = ScreenGui
+MainFrame.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+MainFrame.Size = UDim2.new(0, 250, 0, 150)
+MainFrame.Position = UDim2.new(0.35, 0, 0.35, 0)
+MainFrame.Active = true
+MainFrame.Draggable = true -- pwede i-drag ang frame
+
+-- Title
+Title.Parent = MainFrame
+Title.BackgroundTransparency = 1
+Title.Size = UDim2.new(1, 0, 0.3, 0)
+Title.Font = Enum.Font.SourceSansBold
+Title.Text = "🌱 Grow a Garden - Egg Skipper"
+Title.TextColor3 = Color3.fromRGB(0, 255, 0)
+Title.TextSize = 20
+
+-- Button
+SkipButton.Parent = MainFrame
+SkipButton.Size = UDim2.new(0.8, 0, 0.4, 0)
+SkipButton.Position = UDim2.new(0.1, 0, 0.45, 0)
+SkipButton.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+SkipButton.Text = "⚡ Skip Egg Timer"
+SkipButton.Font = Enum.Font.SourceSansBold
+SkipButton.TextSize = 18
+SkipButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+
+-- Functionality
+local skipping = false
+
+SkipButton.MouseButton1Click:Connect(function()
+    skipping = not skipping
+    if skipping then
+        SkipButton.Text = "⏳ Skipping Active..."
+        SkipButton.BackgroundColor3 = Color3.fromRGB(0, 170, 0)
+        
+        -- Egg skip loop
+        spawn(function()
+            while skipping do
+                -- Palitan mo ito ng tamang RemoteEvent sa Grow a Garden
+                -- Usually nasa ReplicatedStorage -> RemoteEvents
+                local args = {
+                    [1] = "SkipEgg",  -- << halimbawa lang, palitan sa real event name
+                    [2] = "EggID"     -- << kung may specific egg ID
+                }
+                game:GetService("ReplicatedStorage").RemoteEvent:FireServer(unpack(args))
+                
+                wait(1) -- delay bago ulit i-fire
+            end
+        end)
+        
+    else
+        SkipButton.Text = "⚡ Skip Egg Timer"
+        SkipButton.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+    end
+end)
